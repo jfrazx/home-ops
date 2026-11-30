@@ -25,12 +25,43 @@ spec:
         annotations:
           reloader.stakater.com/auto: "true"
 
+        # v3 serves only the new React (Next.js) client, and on startup it
+        # rewrites a base-path placeholder inside the client's `.next` build
+        # output and writes Next's cache there too. With a read-only root
+        # filesystem that fails, so copy the client into a writable emptyDir
+        # first and point REACT_CLIENT_PATH at the copy.
+        initContainers:
+          client-react:
+            image: &image
+              repository: ghcr.io/advplyr/audiobookshelf
+              # `v3` is a moving beta tag rebuilt on every upstream commit;
+              # the digest pins one build. Rolling back to 2.38.0 is a plain
+              # image revert -- v3 adds no database migrations.
+              tag: v3@sha256:4accff39a8b00e469ac30e5749fbf4e244885bb6e472082cc33756889f4e29fe
+            command: ["/bin/sh", "-c"]
+            args: ["cp -R /app/client-react/. /client-react/"]
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 256Mi
+            securityContext: &securityContext
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+              readOnlyRootFilesystem: true
+              runAsUser: "${VOLSYNC_PUID}"
+              runAsGroup: "${VOLSYNC_PGID}"
+              runAsNonRoot: true
+
         containers:
           app:
-            image:
-              repository: ghcr.io/advplyr/audiobookshelf
-              tag: 2.38.0@sha256:60064c23f32fd9099fd39e82c5132c51701d1221135bbca04cd099b589e1edc3
+            image: *image
             env:
+              REACT_CLIENT_PATH: /client-react
+              NEXT_TELEMETRY_DISABLED: "1"
               AUDIOBOOKSHELF_UID: "${VOLSYNC_PUID}"
               AUDIOBOOKSHELF_GID: "${VOLSYNC_PGID}"
               ACCESS_TOKEN_EXPIRY: 43200
@@ -179,6 +210,15 @@ spec:
         globalMounts:
           - path: /metadata/backups
             readOnly: false
+
+      # Writable copy of the v3 React client, filled by the client-react init
+      # container. Mounted in both containers: the init writes it, the app
+      # serves from it (and Next writes its .next/cache here).
+      client-react:
+        type: emptyDir
+        sizeLimit: 1Gi
+        globalMounts:
+          - path: /client-react
 
       tmp:
         type: emptyDir
