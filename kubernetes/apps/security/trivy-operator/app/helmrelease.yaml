@@ -81,6 +81,16 @@ spec:
         limits:
           cpu: 500m
           memory: 1Gi
+      # trivy.resources above only covers the scan jobs; the server has its own
+      # block. Its chart-default 1 CPU limit throttled 30-50% of periods
+      # (CPUThrottlingHigh) while averaging 0.01-0.13 cores: Go on a 16-core node
+      # bursts across many threads and burns the 100ms quota in a few ms. A higher
+      # limit leaves headroom for those bursts without changing steady-state use.
+      server:
+        resources:
+          limits:
+            cpu: 4
+            memory: 1Gi
 
     trivyOperator:
       # Pods created directly by an operator (CNPG instances) are scanned as
