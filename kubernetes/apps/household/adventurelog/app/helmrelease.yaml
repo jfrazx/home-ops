@@ -48,7 +48,7 @@ spec:
           frontend:
             image:
               repository: ghcr.io/seanmorley15/adventurelog-frontend
-              tag: latest@sha256:7f48c8692d6777facd63268fb9ac553db68bfc3141163ec8e888c1fbbe7fc7ab
+              tag: latest@sha256:f3f4642d8d09ebd04e23d54aa61f5892a5d6e20bd4285e34e1b761ee4935d23e
 
             env:
               PUBLIC_SERVER_URL: "https://{{ .Release.Name }}-backend.${SECRET_DOMAIN}"
@@ -68,7 +68,7 @@ spec:
           server:
             image:
               repository: ghcr.io/seanmorley15/adventurelog-backend
-              tag: latest@sha256:84845e38ccf4487fbca6b580f19dd8a6c65669bf384ea7463ab018ca8a47c0dc
+              tag: latest@sha256:741a11ab16f53de555149f9750178873dd75b5ff1cb189fc6d55b577f26fbdc6
 
             env:
               PUBLIC_URL: https://{{ .Release.Name }}-backend.${SECRET_DOMAIN}
