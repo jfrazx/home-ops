@@ -21,7 +21,7 @@ spec:
           app:
             image:
               repository: docker.io/seriouslag/actual-auto-sync
-              tag: latest@sha256:69b1f14ee9de787a218680c68322e359213e22806c5cc49c59ecefc1c9380717
+              tag: latest@sha256:1fe8e4d007fa946900416f4a3c2bbb2f729700c2a01113c94aac2994bef40278
 
             env:
               TZ: ${TIMEZONE}
