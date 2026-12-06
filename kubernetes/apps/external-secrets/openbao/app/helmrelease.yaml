@@ -36,7 +36,7 @@ spec:
       image:
         registry: quay.io
         repository: openbao/openbao
-        tag: 2.6.2@sha256:11fd73a2102cda9c55d5d881a8c3210303146a7ec1e8ac76f526e175c6d24641
+        tag: 2.6.6@sha256:91f37e006ca5a1ea274b146c5406e2abfb67e5338267ce56c0874285879d9e2d
 
       updateStrategyType: RollingUpdate
       logLevel: "info"
