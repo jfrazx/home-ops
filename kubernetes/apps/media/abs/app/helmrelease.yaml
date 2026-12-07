@@ -44,7 +44,7 @@ spec:
               # `v3` is a moving beta tag rebuilt on every upstream commit;
               # the digest pins one build. Rolling back to 2.38.0 is a plain
               # image revert -- v3 adds no database migrations.
-              tag: v3@sha256:f6cebe755827bd8725937827c5dfccc7706e0666559c5a7dabda51652a8869a7
+              tag: v3@sha256:818ee7996614c871477b823250f22e39e0da2f950b22d1e58c8f1f3c4bfece69
             command: ["/bin/sh", "-c"]
             args: ["cp -R /app/client-react/.next/. /next/"]
             resources:
