@@ -251,6 +251,7 @@ spec:
             env:
               <<: *bgeEnv
               BGE_ROLES: coordinator
+              DATA_ENCRYPTION_KEY: *dataEncryptionKey
               COORDINATOR_GRPC_HOST: 0.0.0.0
               COORDINATOR_GRPC_PORT: *coordinatorPort
             probes:

@@ -12,7 +12,6 @@ spec:
     staticConfig:
       static:
         - antipathy.${SECRET_DOMAIN}
-        - rapacity.${SECRET_DOMAIN}
         - pfsense.${SECRET_DOMAIN}
         - poe.${SECRET_DOMAIN}
         - homeassistant.${SECRET_DOMAIN}
