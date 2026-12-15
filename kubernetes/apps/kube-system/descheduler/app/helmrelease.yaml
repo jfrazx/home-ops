@@ -118,12 +118,16 @@ spec:
                 # A node is a destination only while under BOTH thresholds and
                 # a source while over EITHER target, and the run does nothing
                 # without at least one of each. That makes it self-limiting:
-                # once the emptied node passes 40% memory or 55 pods there are
-                # no destinations and it stops. Before the drain worker-02 sat
-                # at 30% / 65%, so normal steady state never triggers it.
+                # once the emptied node passes 55% memory or 55 pods there are
+                # no destinations and it stops.
+                #
+                # Raised from 40/50 after the 2026-12-14 power loss: everything
+                # rescheduled onto control-01 (110/110 pods) while worker-02
+                # sat at 50% memory / 51% pods, just over the old thresholds,
+                # so no node qualified as a destination and nothing moved.
                 thresholds:
-                  memory: 40
-                  pods: 50
+                  memory: 55
+                  pods: 55
                 targetThresholds:
                   memory: 65
                   pods: 70
