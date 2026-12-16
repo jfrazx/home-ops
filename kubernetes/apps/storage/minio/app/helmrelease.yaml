@@ -26,6 +26,13 @@ spec:
         annotations:
           reloader.stakater.com/auto: "true"
 
+        pod:
+          annotations:
+            # MinIO is the backup target for CNPG and Velero, and a single
+            # replica. The descheduler evicting it at 03:00 failed the
+            # immich-postgres backup that started the same second.
+            descheduler.alpha.kubernetes.io/prefer-no-eviction: "true"
+
         containers:
           app:
             image:
