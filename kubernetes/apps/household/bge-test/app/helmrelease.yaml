@@ -64,7 +64,7 @@ spec:
 
     x-bge-image: &bgeImage
       repository: ghcr.io/boardgamesempire/bge
-      tag: edge@sha256:ef656cc4e75ad18bdfa221a3d2ee8661ff78e3dbead95f1f9fcf92dcac1ad608
+      tag: edge@sha256:cb68e29b5f818f987f819648184a45481a872ddc79821413c1b703c8678c734e
 
     x-security-context: &securityContext
       allowPrivilegeEscalation: false
@@ -287,7 +287,7 @@ spec:
           main:
             image:
               repository: ghcr.io/boardgamesempire/bge-igdb-gateway
-              tag: edge@sha256:ac859f9abbdd81edac05d294f9b5f9396ba6a83bc44cbcaaa97130d51a48a8ad
+              tag: edge@sha256:f220d14901b807231773b65c5e2ff1c64491800b8dc0b3023a03225b2c5f170f
             env:
               NODE_ENV: production
               LOG_LEVEL: debug
@@ -333,7 +333,7 @@ spec:
           main:
             image:
               repository: ghcr.io/boardgamesempire/bge-boardgamegeek-gateway
-              tag: edge@sha256:b408772f02187c364144ed352c324dd0f90be6b1e4818e7ce5871326228c148b
+              tag: edge@sha256:0c2a1c769051bccc587de8cba52cca4724ba1f44384e65352d08644f097adc93
             env:
               NODE_ENV: production
               LOG_LEVEL: debug
