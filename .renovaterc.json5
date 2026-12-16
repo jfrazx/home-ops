@@ -151,13 +151,18 @@
       },
     },
     {
-      // 2.7.0 removed the gcpckms seal from the binary ("no longer built-in"), so
-      // the pod crash-loops with `unknown wrapper: gcpckms` and the HelmRelease
-      // rolls back. Lifting this needs the seal moved to an external plugin first.
-      description: "OpenBao image - hold below 2.7 until gcpckms is migrated to a plugin",
-      matchDatasources: ["docker"],
-      matchPackageNames: ["/openbao\\/openbao$/"],
-      allowedVersions: "<2.7.0",
+      description: "OpenBao - only patch releases auto-merge",
+      matchPackageNames: ["/openbao/"],
+      matchUpdateTypes: ["minor", "major"],
+      automerge: false,
+      addLabels: ["renovate/manual"],
+    },
+    {
+      description: "OpenBao plugins - a bad plugin leaves the cluster sealed, always review",
+      groupName: "OpenBao plugins",
+      matchPackageNames: ["/openbao-plugin-/"],
+      automerge: false,
+      addLabels: ["renovate/manual"],
     },
     {
       // The cluster's Alert and Provider CRDs serve only v1beta2/v1beta3; v1 does not
@@ -290,6 +295,15 @@
     },
   ],
   customManagers: [
+    {
+      description: "OpenBao plugins pinned by digest in the server config",
+      customType: "regex",
+      managerFilePatterns: ["/(^|/)kubernetes/.+\\.ya?ml$/"],
+      matchStrings: [
+        "image\\s*=\\s*\"(?<depName>ghcr\\.io/openbao/openbao-plugin-[a-z0-9-]+)@(?<currentDigest>sha256:[a-f0-9]{64})\"\\s+version\\s*=\\s*\"(?<currentValue>v[0-9.]+)\"",
+      ],
+      datasourceTemplate: "docker",
+    },
     {
       description: "Process annotated dependencies",
       customType: "regex",

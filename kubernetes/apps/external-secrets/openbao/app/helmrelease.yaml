@@ -36,7 +36,7 @@ spec:
       image:
         registry: quay.io
         repository: openbao/openbao
-        tag: 2.6.6@sha256:91f37e006ca5a1ea274b146c5406e2abfb67e5338267ce56c0874285879d9e2d
+        tag: 2.7.3@sha256:ba4b133eb9586630024e71a617e66f37f29cc3534cdd46a6233e098ceded8dc9
 
       updateStrategyType: OnDelete
       logLevel: "info"
@@ -73,10 +73,9 @@ spec:
             plugin_auto_download = true
 
             plugin "kms" "gcpckms" {
-              image       = "ghcr.io/openbao/openbao-plugin-kms-gcp"
+              image       = "ghcr.io/openbao/openbao-plugin-kms-gcp@sha256:8cdd065e849c9e2efa95806292d130b332976761e253a42723289ca6f9be3790"
               version     = "v0.1.1"
               binary_name = "openbao-plugin-kms-gcp"
-              sha256sum   = "b3f956b23df9055049637730587476a7916703b4e1bbfa83e4bc48e3f33a5fcf"
             }
 
             seal "gcpckms" {
