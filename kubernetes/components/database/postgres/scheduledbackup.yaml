@@ -9,5 +9,7 @@ spec:
   backupOwnerReference: self
   cluster:
     name: ${APP}-postgres
-  method: barmanObjectStore
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
   immediate: true
