@@ -27,23 +27,19 @@ spec:
       localeCType: "en_US.UTF-8"
       localeCollate: "en_US.UTF-8"
 
-  backup:
-    barmanObjectStore:
-      destinationPath: ${POSTGRES_BACKUP_PATH:=s3://postgresql-backups/${APP}}
-      endpointURL: ${POSTGRES_BACKUP_ENDPOINT:=http://minio.storage.svc.cluster.local:9000}
-      s3Credentials:
-        accessKeyId:
-          name: ${APP}-postgres-minio
-          key: MINIO_ACCESS_KEY
-        secretAccessKey:
-          name: ${APP}-postgres-minio
-          key: MINIO_SECRET_KEY
-      wal:
-        compression: gzip
-        maxParallel: 2
-      data:
-        compression: gzip
-        jobs: 2
+  # Backups go through the barman-cloud plugin (#1841): the plugin runs barman
+  # in its own sidecar, so the postgres image needs no barman binaries (the
+  # `standard` flavor immich uses has none). Retention, compression and the
+  # destination live on the ObjectStore. serverName is the directory under its
+  # destinationPath, set explicitly because the ObjectStore is named
+  # `${APP}-postgres-backup`, a different string from the cluster -- getting it
+  # wrong starts a new catalog and silently orphans every existing backup.
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: ${APP}-postgres-backup
+        serverName: ${APP}-postgres
 
   postgresql:
     parameters:
