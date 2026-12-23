@@ -25,6 +25,32 @@ spec:
     controllers:
       unifi-os:
         strategy: Recreate
+        annotations:
+          # Restart on certificate renewal so nginx picks up the new files.
+          reloader.stakater.com/auto: "true"
+        initContainers:
+          # nginx serves /data/unifi-core/config/unifi-core.{crt,key}, a
+          # self-signed pair UniFi OS generates on first boot. Overwrite it with
+          # the cert-manager certificate before systemd starts. Same image as the
+          # app, so no extra image to track. Modes match what UniFi OS creates.
+          install-cert:
+            image:
+              repository: ghcr.io/lemker/unifi-os-server
+              tag: v2.0.0@sha256:1c0c348bc71238a338c19c096723fdf8f1368fa28eb4aebadca6077551ff229d
+            command:
+              - /bin/sh
+              - -c
+              - |
+                set -eu
+                # Fail before touching anything if the secret is not a usable pair,
+                # so a bad certificate cannot replace a working one.
+                openssl x509 -in /certs/tls.crt -noout
+                openssl pkey -in /certs/tls.key -noout
+                mkdir -p /data/unifi-core/config
+                install -m 0644 /certs/tls.crt /data/unifi-core/config/unifi-core.crt
+                install -m 0644 /certs/tls.key /data/unifi-core/config/unifi-core.key
+                echo "Installed certificate:"
+                openssl x509 -in /data/unifi-core/config/unifi-core.crt -noout -subject -enddate
         containers:
           app:
             image:
@@ -116,6 +142,9 @@ spec:
         accessMode: ReadWriteOnce
         advancedMounts:
           unifi-os:
+            install-cert:
+              - path: /data
+                subPath: data
             app:
               - path: /persistent
                 subPath: persistent
@@ -129,6 +158,15 @@ spec:
                 subPath: unifi
               - path: /etc/rabbitmq/ssl
                 subPath: rabbitmq
+
+      certs:
+        type: secret
+        name: unifi-tls
+        advancedMounts:
+          unifi-os:
+            install-cert:
+              - path: /certs
+                readOnly: true
 
       run:
         type: emptyDir
