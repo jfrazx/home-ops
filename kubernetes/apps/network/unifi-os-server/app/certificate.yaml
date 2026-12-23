@@ -1,0 +1,17 @@
+---
+# Let's Encrypt certificate for the UniFi OS web UI. An init container copies it
+# over the self-signed one UniFi OS generates (see helmrelease.yaml).
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: unifi-tls
+  namespace: network
+spec:
+  secretName: unifi-tls
+  issuerRef:
+    name: letsencrypt-production
+    kind: ClusterIssuer
+  commonName: "unifi.${SECRET_DOMAIN}"
+  dnsNames:
+    - "unifi.${SECRET_DOMAIN}"
+    - "unifi-controller.${SECRET_DOMAIN}"
