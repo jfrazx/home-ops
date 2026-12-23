@@ -31,7 +31,7 @@ spec:
               # The chart's default tag lags Immich releases, so this must be
               # pinned and bumped alongside the chart version.
               repository: ghcr.io/immich-app/immich-server
-              tag: v3.4.2@sha256:fc880c1bf665b4aab1e74c15e56ab871225989cd546536e6b77e771869af06bd
+              tag: v3.4.3@sha256:28d427a66d98fd2812211fb596639eab213d3450472b458601cf8de8d2e81440
             env:
               TZ: ${TIMEZONE}
               REDIS_HOSTNAME: immich-valkey
@@ -110,7 +110,7 @@ spec:
                 repository: ghcr.io/immich-app/immich-machine-learning
                 # The -openvino suffix exists only on this image, not on
                 # immich-server.
-                tag: v3.4.1-openvino@sha256:97f60b06c5938c326d3ba416bcf24bc94d233f34554c05f3b76336f98ffd5ea9
+                tag: v3.4.3-openvino@sha256:6f28fddebf819cd1f3e205773789459a622fdfdb2e3d0a76677c7fc26ba1d62e
               env:
                 TRANSFORMERS_CACHE: /cache
                 HF_XET_CACHE: /cache/huggingface-xet
