@@ -16,3 +16,4 @@ resources:
   - ./smtp-relay/ks.yaml
   - ./traefik/ks.yaml
   - ./unifi-controller/ks.yaml
+  - ./unifi-os-server/ks.yaml
