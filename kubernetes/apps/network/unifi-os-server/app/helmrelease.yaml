@@ -1,0 +1,159 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/refs/heads/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app unifi-os
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+    namespace: flux-system
+
+  driftDetection:
+    mode: enabled
+  install:
+    remediation:
+      retries: -1
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+
+  values:
+    controllers:
+      unifi-os:
+        strategy: Recreate
+        containers:
+          app:
+            image:
+              repository: ghcr.io/lemker/unifi-os-server
+              tag: v2.0.0@sha256:1c0c348bc71238a338c19c096723fdf8f1368fa28eb4aebadca6077551ff229d
+            env:
+              TZ: America/Los_Angeles
+              # The address devices are told to inform to; rewritten into
+              # system.properties on every start.
+              UOS_SYSTEM_IP: unifi.${SECRET_DOMAIN}
+              HOST_IP:
+                valueFrom:
+                  fieldRef:
+                    fieldPath: status.hostIP
+            # UniFi OS runs systemd as PID 1, which needs privileged.
+            # The network namespace is already Pod Security "privileged".
+            securityContext:
+              privileged: true
+            lifecycle:
+              postStart:
+                exec:
+                  command:
+                    - /bin/bash
+                    - -c
+                    - >-
+                      grep -q host.containers.internal /etc/hosts
+                      || echo "$HOST_IP host.docker.internal host.containers.internal" >> /etc/hosts
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/ping
+                    port: 80
+                  initialDelaySeconds: 120
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness: *probe
+              # The Network application can take minutes to come up.
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/ping
+                    port: 80
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 60
+            resources:
+              requests:
+                cpu: 100m
+                memory: 2Gi
+              limits:
+                memory: 6Gi
+
+    service:
+      app:
+        controller: *app
+        type: LoadBalancer
+        annotations:
+          # Temporary address for the cutover; moves to 10.168.2.101 once the
+          # old unifi app is gone.
+          lbipam.cilium.io/ips: "10.168.2.105"
+        ports:
+          https:
+            port: 443
+            protocol: TCP
+          inform:
+            port: 8080
+            protocol: TCP
+          stun:
+            port: 3478
+            protocol: UDP
+          discovery:
+            port: 10001
+            targetPort: 10002
+            protocol: UDP
+          syslog:
+            port: 5514
+            protocol: UDP
+
+    persistence:
+      data:
+        type: persistentVolumeClaim
+        size: 20Gi
+        storageClass: ceph-block
+        accessMode: ReadWriteOnce
+        advancedMounts:
+          unifi-os:
+            app:
+              - path: /persistent
+                subPath: persistent
+              - path: /var/log
+                subPath: log
+              - path: /data
+                subPath: data
+              - path: /srv
+                subPath: srv
+              - path: /var/lib/unifi
+                subPath: unifi
+              - path: /etc/rabbitmq/ssl
+                subPath: rabbitmq
+
+      run:
+        type: emptyDir
+        medium: Memory
+        globalMounts:
+          - path: /run
+      run-lock:
+        type: emptyDir
+        medium: Memory
+        globalMounts:
+          - path: /run/lock
+      tmp:
+        type: emptyDir
+        medium: Memory
+        globalMounts:
+          - path: /tmp
+      journal:
+        type: emptyDir
+        medium: Memory
+        globalMounts:
+          - path: /var/lib/journal
+      unifi-tmp:
+        type: emptyDir
+        medium: Memory
+        sizeLimit: 64Mi
+        globalMounts:
+          - path: /var/opt/unifi/tmp
