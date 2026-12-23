@@ -88,9 +88,8 @@ spec:
         controller: *app
         type: LoadBalancer
         annotations:
-          # Temporary address for the cutover; moves to 10.168.2.101 once the
-          # old unifi app is gone.
-          lbipam.cilium.io/ips: "10.168.2.105"
+          # The address LAN devices inform to; pfSense resolves the hostname to it.
+          lbipam.cilium.io/ips: "10.168.2.101"
         ports:
           https:
             port: 443
