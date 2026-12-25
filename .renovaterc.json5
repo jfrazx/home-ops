@@ -190,6 +190,15 @@
       },
     },
 
+    {
+      // v1.11.5 crashes on startup: it ships ua-parser-js 2, which has no default
+      // export (schlagmichdoch/PairDrop issue 559). Later releases are offered.
+      description: "PairDrop - skip the broken v1.11.5 release",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/schlagmichdoch/pairdrop"],
+      allowedVersions: "!/^v1\\.11\\.5$/",
+    },
+
     //
     // Talos and Kubernetes are never automerged at any update type. These come
     // last so they also win the groupName fight against the container rule above.
