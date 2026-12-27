@@ -191,12 +191,23 @@
     },
 
     {
-      // v1.11.5 crashes on startup: it ships ua-parser-js 2, which has no default
-      // export (schlagmichdoch/PairDrop issue 559). Later releases are offered.
-      description: "PairDrop - skip the broken v1.11.5 release",
+      // v1.11.4 and v1.11.5 crash on startup: they ship ua-parser-js 2, which has
+      // no default export (schlagmichdoch/PairDrop issue 559). Later releases are
+      // offered.
+      description: "PairDrop - skip the broken v1.11.4 and v1.11.5 releases",
       matchDatasources: ["docker"],
       matchPackageNames: ["ghcr.io/schlagmichdoch/pairdrop"],
-      allowedVersions: "!/^v1\\.11\\.5$/",
+      allowedVersions: "!/^v1\\.11\\.[45]$/",
+    },
+
+    {
+      // v3.41.4 no longer replaces the container's resolver when DOT=off, so DNS
+      // goes to CoreDNS through the tunnel and every lookup times out. Later
+      // releases are offered.
+      description: "Gluetun - skip the broken v3.41.4 release",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/qdm12/gluetun"],
+      allowedVersions: "!/^v3\\.41\\.4$/",
     },
 
     //
