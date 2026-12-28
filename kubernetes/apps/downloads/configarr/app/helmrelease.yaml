@@ -55,7 +55,7 @@ spec:
           app:
             image:
               repository: ghcr.io/raydak-labs/configarr
-              tag: 1.43.1@sha256:748646823aa279fc2f8575917675670c96f896eb300569e7796471ad32856c48
+              tag: 1.45.0@sha256:6df9b909f174c0ecfa0670b42372332db9c06115c457343c67398826aaa32180
 
             env:
               TZ: "${TIMEZONE}"
