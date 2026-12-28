@@ -32,7 +32,7 @@ spec:
     manager:
       image:
         repository: ghcr.io/dragonflydb/operator
-        tag: v1.8.0
+        tag: v1.9.0
 
     serviceMonitor:
       enabled: true
