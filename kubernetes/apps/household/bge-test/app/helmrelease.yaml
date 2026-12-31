@@ -287,7 +287,7 @@ spec:
           main:
             image:
               repository: ghcr.io/boardgamesempire/bge-igdb-gateway
-              tag: edge@sha256:cf831bbb64adbffefc38bb90d81c83fa7d1a76e64ec9dde4de1ad5254c1dcb90
+              tag: edge@sha256:aeb9532301e106b0dbf26addc46d7b6d70abc52746f0f973a30d927d88f97223
             env:
               NODE_ENV: production
               LOG_LEVEL: debug
@@ -333,7 +333,7 @@ spec:
           main:
             image:
               repository: ghcr.io/boardgamesempire/bge-boardgamegeek-gateway
-              tag: edge@sha256:2ebdf0dcb055e8a5b5d9f008ab33d2b668486beb4b510098428c9314c413a582
+              tag: edge@sha256:4abdc7326e121a422b36cfae25cdc090452f35097da10060c1473d23ca8af699
             env:
               NODE_ENV: production
               LOG_LEVEL: debug
