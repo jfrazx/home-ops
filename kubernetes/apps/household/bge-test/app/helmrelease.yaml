@@ -61,6 +61,13 @@ spec:
       REDIS_BULLMQ_USERNAME: *valkeyUser
       REDIS_BULLMQ_PASSWORD: *valkeyPass
       REDIS_BULLMQ_DATABASE: "2"
+      # Sockets (db 1). Every role needs the same one: the workers publish live
+      # frames through it, and all four publish followed server logs.
+      REDIS_WEBSOCKET_HOST: *valkeyHost
+      REDIS_WEBSOCKET_PORT: *valkeyPort
+      REDIS_WEBSOCKET_USERNAME: *valkeyUser
+      REDIS_WEBSOCKET_PASSWORD: *valkeyPass
+      REDIS_WEBSOCKET_DATABASE: "1"
 
     x-bge-image: &bgeImage
       repository: ghcr.io/boardgamesempire/bge
@@ -155,14 +162,8 @@ spec:
               MEDIA_BASE_URL: https://bge-test.${SECRET_DOMAIN}/api
               # Envoy is the one proxy in front on the internal gateway.
               THROTTLE_TRUSTED_PROXY_HOPS: "1"
-              GATEWAY_COORDINATOR_HOST: bge-test-coordinator
+              GATEWAY_COORDINATOR_HOST: &coordinatorHost bge-test-coordinator
               GATEWAY_COORDINATOR_PORT: &coordinatorPort "50052"
-              # Sockets (db 1); only the api reads these.
-              REDIS_WEBSOCKET_HOST: *valkeyHost
-              REDIS_WEBSOCKET_PORT: *valkeyPort
-              REDIS_WEBSOCKET_USERNAME: *valkeyUser
-              REDIS_WEBSOCKET_PASSWORD: *valkeyPass
-              REDIS_WEBSOCKET_DATABASE: "1"
             probes:
               # Nothing listens while a first boot migrates; this gates the
               # other two for up to 10 minutes.
@@ -220,7 +221,7 @@ spec:
                 memory: 768Mi
 
       # Fetches games from the DataGateways for imports. No probe, as worker.
-      gateway-fetch:
+      gateway-worker:
         annotations:
           reloader.stakater.com/auto: "true"
         pod: *bgePod
@@ -229,7 +230,10 @@ spec:
             image: *bgeImage
             env:
               <<: *bgeEnv
-              BGE_ROLES: gateway-fetch
+              BGE_ROLES: gateway-worker
+              # Plugin DataGateways run in the coordinator.
+              GATEWAY_COORDINATOR_HOST: *coordinatorHost
+              GATEWAY_COORDINATOR_PORT: *coordinatorPort
             securityContext: *securityContext
             resources:
               requests:
@@ -471,6 +475,11 @@ spec:
             main:
               - path: /var/lib/bge/media
                 subPath: media
+          coordinator:
+            main:
+              - path: /var/lib/bge/plugins
+                subPath: plugins
+                readOnly: true
 
       valkey:
         existingClaim: bge-test-valkey
