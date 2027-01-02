@@ -20,6 +20,7 @@ spec:
     substitute:
       APP: *app
       VOLSYNC_CLAIM: cleanuparr-config
+      VOLSYNC_CACHE_STORAGECLASS: ceph-block
       VOLSYNC_REPOSITORY_NAMESPACE: *namespace
     substituteFrom:
       - kind: Secret
