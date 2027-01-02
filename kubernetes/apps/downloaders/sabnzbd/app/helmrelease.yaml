@@ -52,6 +52,11 @@ spec:
             env:
               CROSS_SEED_HOST: cross-seed.downloads.svc.cluster.local:2468
               SABNZBD__PORT: &port 8080
+              # The Gateway adds X-Forwarded-For, which SABnzbd refuses unless
+              # the sender is trusted. Each node's gateway has its own address
+              # in the pod CIDR.
+              SABNZBD__VERIFY_XFF_HEADER: "1"
+              SABNZBD__XFF_TRUSTED_HOSTS: 10.42.0.0/16
               SABNZBD__HOST_WHITELIST_ENTRIES: >-
                 sabnzbd,
                 sabnzbd.downloaders,
